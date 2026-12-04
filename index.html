@@ -256,6 +256,30 @@
   .msg.flash .bub{animation:flashT 1.4s ease}
   @keyframes flashT{0%,100%{background-color:transparent}15%,45%{background-color:rgba(255,255,255,.08)}30%{background-color:transparent}}
   @media(max-width:980px){.outline-panel{display:none}}
+
+  /* окно настроек */
+  .set-tabs{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+  .set-tab{background:none;border:none;color:var(--mut);font-size:.84rem;padding:8px 10px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;font-family:inherit}
+  .set-tab:hover{color:#fff}
+  .set-tab.on{color:#fff;border-bottom-color:#fff;font-weight:600}
+  .sect-lbl{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut2);margin:2px 0 10px}
+  .set-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .set-item:last-child{border-bottom:none}
+  .si-t{font-size:.86rem;color:#eef1f6}
+  .si-d{font-size:.74rem;color:var(--mut);margin-top:3px;max-width:300px;line-height:1.4}
+  .set-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  /* пружинные тумблеры */
+  .sl{transition:background-color .3s cubic-bezier(.34,1.56,.64,1)}
+  .sl:before{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background-color .3s}
+  /* плавный вход / выход */
+  #loginScreen:not(.hidden){animation:fadeScale .45s cubic-bezier(.32,.72,0,1)}
+  #app:not(.hidden){animation:fadeScale .5s cubic-bezier(.32,.72,0,1)}
+  @keyframes fadeScale{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+  .login-box{animation:boxIn .5s cubic-bezier(.34,1.3,.64,1)}
+  @keyframes boxIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  /* режим без анимаций */
+  body.no-motion *,body.no-motion *::before{animation-duration:.01ms!important;transition-duration:.06s!important}
+  body.no-motion .particles-container{opacity:0}
   @media(max-width:760px){
     .hamb{display:flex}
     .lang-pill{right:auto;left:58px;top:12px}
@@ -377,13 +401,26 @@
   </main>
 </div>
 
-<!-- модалка личных указаний -->
-<div class="modal" id="devModal"><div class="modal-box">
-  <h3 data-i18n="dev_title">Личные указания</h3>
-  <div class="fld"><textarea class="inp" id="devText" rows="5" style="resize:vertical" data-i18n-ph="dev_ph" placeholder="Например: отвечай кратко"></textarea></div>
-  <div style="display:flex;gap:8px;margin-top:4px">
-    <button class="btn" id="devSave" data-i18n="save">Сохранить</button>
-    <button class="btn btn-ghost" id="devCancel" data-i18n="cancel">Отмена</button>
+<!-- окно настроек -->
+<div class="modal" id="settingsModal"><div class="modal-box">
+  <h3 data-i18n="settings">Настройки</h3>
+  <div class="set-tabs">
+    <button class="set-tab on" data-stab="visual" data-i18n="set_visual">Визуал</button>
+    <button class="set-tab" data-stab="bear" data-i18n="set_bear">Ваш Bear AI</button>
+  </div>
+  <div id="stabVisual">
+    <div class="sect-lbl" data-i18n="effects">Эффекты</div>
+    <div class="set-item"><div><div class="si-t" data-i18n="opt_particles">Частицы и связи с курсором</div><div class="si-d" data-i18n="opt_particles_d">Анимированный фон с реакцией на курсор.</div></div><label class="toggle"><input type="checkbox" id="tgParticles"><span class="sl"></span></label></div>
+    <div class="set-item"><div><div class="si-t" data-i18n="opt_motion">Плавные анимации</div><div class="si-d" data-i18n="opt_motion_d">Переходы и пружинные эффекты интерфейса.</div></div><label class="toggle"><input type="checkbox" id="tgMotion"><span class="sl"></span></label></div>
+  </div>
+  <div id="stabBear" class="hidden">
+    <div class="sect-lbl" data-i18n="dev_title">Личные указания</div>
+    <div class="si-d" style="margin-bottom:10px" data-i18n="dev_hint">Добавляется к твоим сообщениям для стиля и формата ответов.</div>
+    <div class="fld"><textarea class="inp" id="devText" rows="5" style="resize:vertical" data-i18n-ph="dev_ph" placeholder="Например: отвечай кратко"></textarea></div>
+  </div>
+  <div class="set-foot">
+    <button class="btn btn-ghost btn-sm" id="setCancel" data-i18n="cancel">Отмена</button>
+    <button class="btn btn-sm" id="setSave" data-i18n="save">Сохранить</button>
   </div>
 </div></div>
 
@@ -402,7 +439,7 @@ const I18N = {
   err_login:'Неверный логин или пароль',err_net:'Сервер недоступен',
   new_chat:'Новый чат',nav_chat:'Чат с AI',nav_news:'Новости',nav_admin:'Админ-панель',recent:'Недавние чаты',my_queries:'Мои запросы',attach_img:'Изображение / SVG',attach_file:'Файл / Архив',
   empty_h:'Добро пожаловать в тайгу',empty_p:'Медведь на связи. Спрашивай, я отвечу.',empty_dis:'Bear AI может ошибаться. Проверяйте важное.',
-  ph_msg:'Сообщение для Bear AI...',dev_title:'Личные указания',dev_ph:'Например: отвечай кратко',save:'Сохранить',cancel:'Отмена',
+  ph_msg:'Сообщение для Bear AI...',dev_title:'Личные указания',dev_ph:'Например: отвечай кратко',save:'Сохранить',cancel:'Отмена',settings:'Настройки',set_visual:'Визуал',set_bear:'Ваш Bear AI',effects:'Эффекты',opt_particles:'Частицы и связи с курсором',opt_particles_d:'Анимированный фон с реакцией на курсор.',opt_motion:'Плавные анимации',opt_motion_d:'Переходы и пружинные эффекты интерфейса.',dev_hint:'Добавляется к твоим сообщениям для стиля и формата ответов.',
   role_admin:'Администратор',role_user:'Пользователь',logout:'Выйти',
   pill_reqs:'Запросы',pill_week:'Неделя',
   limit_chat_t:'Лимит запросов в этом чате исчерпан.',limit_chat_b:'Продолжить в новом чате',
@@ -420,7 +457,7 @@ const I18N = {
   err_login:'Wrong username or password',err_net:'Server unavailable',
   new_chat:'New chat',nav_chat:'AI Chat',nav_news:'News',nav_admin:'Admin panel',recent:'Recent chats',my_queries:'My queries',attach_img:'Image / SVG',attach_file:'File / Archive',
   empty_h:'Welcome to the taiga',empty_p:'The bear is online. Ask away.',empty_dis:'Bear AI can make mistakes. Verify important info.',
-  ph_msg:'Message Bear AI...',dev_title:'Custom instructions',dev_ph:'e.g. keep answers short',save:'Save',cancel:'Cancel',
+  ph_msg:'Message Bear AI...',dev_title:'Custom instructions',dev_ph:'e.g. keep answers short',save:'Save',cancel:'Cancel',settings:'Settings',set_visual:'Visual',set_bear:'Your Bear AI',effects:'Effects',opt_particles:'Particles & cursor links',opt_particles_d:'Animated background reacting to the cursor.',opt_motion:'Smooth animations',opt_motion_d:'Interface transitions and spring effects.',dev_hint:'Appended to your messages for answer style and format.',
   role_admin:'Administrator',role_user:'User',logout:'Log out',
   pill_reqs:'Requests',pill_week:'Week',
   limit_chat_t:'Request limit for this chat reached.',limit_chat_b:'Continue in a new chat',
@@ -1245,9 +1282,19 @@ $('fileInput').addEventListener('change',async e=>{ for(const f of e.target.file
 document.querySelectorAll('.nav-item').forEach(n=>n.onclick=()=>showView(n.dataset.view));
 document.querySelectorAll('.adm-tab').forEach(x=>x.onclick=()=>{aTab=x.dataset.atab;renderAdmin();});
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; localStorage.setItem('bear_lang',lang); applyI18n(); });
-$('devBtn').onclick=()=>{ $('devText').value=state.dev; $('devModal').classList.add('show'); };
-$('devCancel').onclick=()=>$('devModal').classList.remove('show');
-$('devSave').onclick=()=>{ state.dev=$('devText').value; localStorage.setItem('bear_dev',state.dev); $('devModal').classList.remove('show'); toast(t('saved')); };
+const SET={ particles: localStorage.getItem('bear_particles')!=='off', motion: localStorage.getItem('bear_motion')!=='off' };
+function applySettings(){ document.body.classList.toggle('no-motion', !SET.motion);
+  const pc=$('pc'); if(pc) pc.classList.toggle('hidden', !SET.particles);
+  if(window.__setParticles) window.__setParticles(SET.particles); }
+let sTab='visual';
+function setTab(){ document.querySelectorAll('.set-tab').forEach(x=>x.classList.toggle('on',x.dataset.stab===sTab)); $('stabVisual').classList.toggle('hidden',sTab!=='visual'); $('stabBear').classList.toggle('hidden',sTab!=='bear'); }
+$('devBtn').onclick=()=>{ $('devText').value=state.dev; $('tgParticles').checked=SET.particles; $('tgMotion').checked=SET.motion; sTab='visual'; setTab(); $('settingsModal').classList.add('show'); };
+document.querySelectorAll('.set-tab').forEach(x=>x.onclick=()=>{ sTab=x.dataset.stab; setTab(); });
+$('tgParticles').onchange=()=>{ SET.particles=$('tgParticles').checked; localStorage.setItem('bear_particles',SET.particles?'on':'off'); applySettings(); };
+$('tgMotion').onchange=()=>{ SET.motion=$('tgMotion').checked; localStorage.setItem('bear_motion',SET.motion?'on':'off'); applySettings(); };
+$('setCancel').onclick=()=>$('settingsModal').classList.remove('show');
+$('setSave').onclick=()=>{ state.dev=$('devText').value; localStorage.setItem('bear_dev',state.dev); $('settingsModal').classList.remove('show'); toast(t('saved')); };
+applySettings();
 
 // ================= init =================
 applyI18n();
@@ -1256,9 +1303,9 @@ else { $('loginScreen').classList.remove('hidden'); }
 
 // ================= фон: частицы =================
 (function(){
-  const can=$('pcan'),ctx=can.getContext('2d'); let ps=[],mouse={x:null,y:null,a:false};
+  const can=$('pcan'),ctx=can.getContext('2d'); let ps=[],mouse={x:null,y:null,a:false}; let __pOn=true; window.__setParticles=(v)=>{__pOn=v;};
   function rs(){ const dpr=devicePixelRatio||1,w=innerWidth,h=innerHeight; can.width=w*dpr;can.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);can._w=w;can._h=h; const n=Math.max(28,Math.min(120,Math.round(w*h*0.00008))); ps=[]; for(let i=0;i<n;i++)ps.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.4+.6}); }
-  function step(){ const w=can._w,h=can._h; ctx.clearRect(0,0,w,h);
+  function step(){ const w=can._w,h=can._h; ctx.clearRect(0,0,w,h); if(!__pOn){requestAnimationFrame(step);return;}
     for(const p of ps){ p.x+=p.vx;p.y+=p.vy; if(p.x<0||p.x>w)p.vx*=-1; if(p.y<0||p.y>h)p.vy*=-1; }
     for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){ const a=ps[i],b=ps[j],dx=a.x-b.x,dy=a.y-b.y,ds=dx*dx+dy*dy; if(ds>16900)continue; const d=Math.sqrt(ds); ctx.strokeStyle='rgba(255,255,255,'+((1-d/130)*.12).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke(); }
     if(mouse.a)for(const p of ps){ const dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy); if(d<=190){ ctx.strokeStyle='rgba(255,255,255,'+((1-d/190)*.4).toFixed(3)+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mouse.x,mouse.y);ctx.stroke(); } }
